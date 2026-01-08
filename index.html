@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyBurst Fireworks | Premium Pyro In-Store</title>
+    <meta name="description" content="The region's loudest and brightest fireworks. Visit our showroom for aerials, fountains, and family packs. In-store purchase only.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Orbitron', 'sans-serif'],
+                    },
+                    colors: {
+                        night: '#050505',
+                        midnight: '#0a0a1a',
+                        neonRed: '#ff0033',
+                        neonGold: '#ffd700',
+                        neonBlue: '#00f3ff',
+                        neonPurple: '#bf00ff',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a1a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ffd700;
+        }
+
+        /* Hero Text Gradient */
+        .text-glow {
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+        
+        /* Card Hover Effects */
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.5);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Filter Button Active State */
+        .filter-btn.active {
+            background-color: #ff0033;
+            color: white;
+            border-color: #ff0033;
+            box-shadow: 0 0 15px rgba(255, 0, 51, 0.4);
+        }
+
+        /* Hide elements for filtering */
+        .hidden-item {
+            display: none;
+        }
+
+        /* Modal Transitions */
+        #product-modal.open {
+            display: flex;
+            opacity: 1;
+        }
+        #product-modal.open #modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="antialiased font-sans bg-night text-white selection:bg-neonRed selection:text-white">
+
+    <!-- Navigation -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 py-4 px-6 lg:px-12 backdrop-blur-md bg-black/30 border-b border-white/10">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <a href="#" class="font-display font-black text-2xl lg:text-3xl tracking-wider text-white">
+                SKY<span class="text-neonRed">BURST</span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#catalog" class="text-sm font-semibold hover:text-neonGold transition-colors">CATALOG</a>
+                <a href="#safety" class="text-sm font-semibold hover:text-neonGold transition-colors">SAFETY</a>
+                <a href="#faq" class="text-sm font-semibold hover:text-neonGold transition-colors">FAQ</a>
+                <a href="#visit" class="bg-white text-black px-5 py-2 rounded-full font-bold text-sm hover:bg-neonGold hover:scale-105 transition-all shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+                    FIND STORE
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="md:hidden text-white text-2xl">
+                <i class="ph ph-list"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-midnight border-b border-gray-800 flex-col p-6 space-y-4 shadow-xl">
+            <a href="#catalog" class="block text-lg font-semibold text-gray-300">Catalog</a>
+            <a href="#safety" class="block text-lg font-semibold text-gray-300">Safety</a>
+            <a href="#faq" class="block text-lg font-semibold text-gray-300">FAQ</a>
+            <a href="#visit" class="block w-full text-center bg-neonRed text-white py-3 rounded font-bold">VISIT US</a>
+        </div>
+    </nav>
+
+    <!-- Product Detail Modal (Hidden by default) -->
+     
+    <div id="product-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/90 backdrop-blur-sm p-4 opacity-0 transition-opacity duration-300">
+        <div class="relative bg-midnight border border-white/20 rounded-2xl w-full max-w-5xl overflow-hidden shadow-2xl transform scale-95 transition-transform duration-300 flex flex-col md:flex-row max-h-[90vh]" id="modal-content">
+            <!-- Close Button -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 z-20 bg-black/60 hover:bg-neonRed text-white rounded-full p-2 transition-colors">
+                <i class="ph-bold ph-x text-xl"></i>
+            </button>
+            
+            <!-- Video Section -->
+            <div class="w-full md:w-2/3 bg-black relative aspect-video md:aspect-auto">
+                <iframe id="modal-video" class="w-full h-full absolute inset-0" src="" title="Product Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/80 via-transparent to-transparent md:hidden"></div>
+            </div>
+            
+            <!-- Info Section -->
+            <div class="w-full md:w-1/3 p-6 md:p-8 flex flex-col justify-between bg-gradient-to-b from-midnight to-black overflow-y-auto">
+                <div>
+                    <div id="modal-tag" class="inline-block bg-neonBlue/20 border border-neonBlue/30 text-neonBlue text-[10px] uppercase font-bold px-2 py-1 rounded mb-4 tracking-wider">CATEGORY</div>
+                    <h2 id="modal-title" class="font-display text-2xl md:text-3xl font-bold mb-2 leading-tight">Product Name</h2>
+                    <p id="modal-price" class="text-neonGold text-2xl font-bold mb-6">$0.00</p>
+                    
+                    <p id="modal-desc" class="text-gray-300 text-sm leading-relaxed mb-6">Description goes here.</p>
+                    
+                    <div class="space-y-3 mb-8">
+                        <div class="flex items-start gap-3 text-xs text-gray-400">
+                            <i class="ph-fill ph-ruler text-neonRed text-base mt-0.5"></i>
+                            <span>150ft Vertical clearance required.</span>
+                        </div>
+                        <div class="flex items-start gap-3 text-xs text-gray-400">
+                            <i class="ph-fill ph-speaker-high text-neonRed text-base mt-0.5"></i>
+                            <span>High noise level. Not pet friendly.</span>
+                        </div>
+                         <div class="flex items-start gap-3 text-xs text-gray-400">
+                            <i class="ph-fill ph-identification-card text-neonBlue text-base mt-0.5"></i>
+                            <span>Valid ID required for purchase.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="closeModal(); window.location.href='#visit'" class="w-full bg-white text-black font-bold py-4 rounded hover:bg-neonGold transition-all flex items-center justify-center gap-2 group">
+                    <i class="ph-bold ph-map-pin group-hover:scale-110 transition-transform"></i> CHECK STORE AVAILABILITY
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <header class="relative h-screen min-h-[600px] flex items-center justify-center overflow-hidden">
+        <!-- Fireworks Canvas -->
+        <div id="canvas-container">
+            <canvas id="fireworksCanvas"></canvas>
+        </div>
+
+        <div class="relative z-10 text-center px-4 max-w-4xl mx-auto mt-16">
+            <div class="inline-block bg-neonRed/20 border border-neonRed/50 text-neonRed px-4 py-1 rounded-full text-xs font-bold tracking-widest mb-6 uppercase animate-pulse-slow">
+                In-Store Purchase Only
+            </div>
+            <h1 class="font-display font-black text-5xl md:text-7xl lg:text-8xl leading-tight mb-6 text-glow">
+                OWN THE <br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-neonGold via-white to-neonGold">NIGHT SKY</span>
+            </h1>
+            <p class="text-gray-300 text-lg md:text-xl mb-10 max-w-2xl mx-auto font-light">
+                The largest selection of professional-grade aerials, mortars, and family packs in the state. 
+                <span class="text-white font-semibold">Visit our showroom today.</span>
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="#visit" class="group bg-neonRed text-white px-8 py-4 rounded-full font-bold text-lg hover:bg-red-600 transition-all shadow-[0_0_20px_rgba(255,0,51,0.4)] flex items-center justify-center gap-2">
+                    <i class="ph-fill ph-map-pin"></i> Get Directions
+                </a>
+                <a href="#catalog" class="px-8 py-4 rounded-full font-bold text-lg border border-white/30 hover:bg-white/10 transition-all backdrop-blur-sm">
+                    View Catalog
+                </a>
+            </div>
+        </div>
+        
+        <!-- Gradient Fade at bottom -->
+        <div class="absolute bottom-0 left-0 w-full h-32 bg-gradient-to-t from-night to-transparent z-10"></div>
+    </header>
+
+    <!-- Warning Banner -->
+    <div class="bg-yellow-500 text-black py-2 px-4 text-center text-sm font-bold tracking-wide uppercase">
+        <i class="ph-fill ph-warning-circle mr-2"></i> No Online Sales &middot; Local Laws Apply &middot; Must be 18+ to Purchase
+        <p>Note Video Playback Disabled (Demo Only)</p>
+    </div>
+
+    <!-- Catalog Section -->
+    <section id="catalog" class="py-24 px-6 relative bg-night">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="font-display font-bold text-3xl md:text-4xl mb-4 text-white">THE ARMORY</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Click any item to watch a video demo. Filter by type to find exactly what you need for your show.</p>
+            </div>
+
+            <!-- Filter Controls -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <button onclick="filterSelection('all')" class="filter-btn active px-6 py-2 rounded-full border border-white/20 text-sm font-bold uppercase tracking-wide hover:bg-white/10 transition-all">All</button>
+                <button onclick="filterSelection('aerial')" class="filter-btn px-6 py-2 rounded-full border border-white/20 text-sm font-bold uppercase tracking-wide hover:bg-white/10 transition-all">Aerials & Mortars</button>
+                <button onclick="filterSelection('ground')" class="filter-btn px-6 py-2 rounded-full border border-white/20 text-sm font-bold uppercase tracking-wide hover:bg-white/10 transition-all">Ground Effects</button>
+                <button onclick="filterSelection('family')" class="filter-btn px-6 py-2 rounded-full border border-white/20 text-sm font-bold uppercase tracking-wide hover:bg-white/10 transition-all">Family Packs</button>
+            </div>
+
+            <!-- Product Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" id="product-grid">
+                
+                <!-- Product 1: Aerial -->
+                <div class="product-card group bg-midnight rounded-xl overflow-hidden border border-white/10 relative cursor-pointer" 
+                     onclick="openProduct(this)"
+                     data-category="aerial"
+                     data-title="Sky King"
+                     data-price="$49.99"
+                     data-tag="500g Cake"
+                     data-desc="Our best-seller for a reason. 25 massive shots of gold willows that fill the entire sky, finishing with a crackling dragon tail finale."
+                     data-video="Jz-8w2n2J6c"> <!-- Generic fireworks video ID -->
+                    <div class="h-48 bg-gradient-to-br from-purple-900 via-indigo-900 to-blue-900 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-50"></div>
+                        <i class="ph-fill ph-rocket text-6xl text-white/80 group-hover:scale-110 transition-transform duration-500"></i>
+                        <div class="absolute top-3 right-3 bg-neonBlue text-black text-xs font-bold px-2 py-1 rounded">500g Cake</div>
+                        <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1"><i class="ph-fill ph-play-circle"></i> WATCH VIDEO</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display font-bold text-lg mb-1 text-white">Sky King</h3>
+                        <p class="text-gray-400 text-xs mb-4">25 shots of massive gold willows and crackling tails.</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-neonGold font-bold text-xl">$49.99</span>
+                            <span class="text-xs text-gray-500 uppercase">In Stock</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 2: Ground -->
+                <div class="product-card group bg-midnight rounded-xl overflow-hidden border border-white/10 relative cursor-pointer" 
+                     onclick="openProduct(this)"
+                     data-category="ground"
+                     data-title="Zombie Glow"
+                     data-price="$12.99"
+                     data-tag="Fountain"
+                     data-desc="A spooky favorite! Emits an intense neon green strobe light for 45 seconds accompanied by a piercing whistle that sounds like the undead."
+                     data-video="t7Zqh2F2m_8">
+                    <div class="h-48 bg-gradient-to-br from-green-900 via-emerald-900 to-teal-900 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-50"></div>
+                        <i class="ph-fill ph-fire text-6xl text-white/80 group-hover:scale-110 transition-transform duration-500"></i>
+                        <div class="absolute top-3 right-3 bg-green-400 text-black text-xs font-bold px-2 py-1 rounded">Fountain</div>
+                        <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1"><i class="ph-fill ph-play-circle"></i> WATCH VIDEO</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display font-bold text-lg mb-1 text-white">Zombie Glow</h3>
+                        <p class="text-gray-400 text-xs mb-4">Long-lasting neon green strobe with eerie whistle.</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-neonGold font-bold text-xl">$12.99</span>
+                            <span class="text-xs text-gray-500 uppercase">In Stock</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 3: Aerial -->
+                <div class="product-card group bg-midnight rounded-xl overflow-hidden border border-white/10 relative cursor-pointer" 
+                     onclick="openProduct(this)"
+                     data-category="aerial"
+                     data-title="Diablo Shells"
+                     data-price="$34.99"
+                     data-tag="Artillery"
+                     data-desc="For the serious pyro. This 12-pack contains reloadable double-break shells. Each shot goes up once and breaks twice for maximum effect."
+                     data-video="Jz-8w2n2J6c">
+                    <div class="h-48 bg-gradient-to-br from-red-900 via-orange-900 to-yellow-900 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-50"></div>
+                        <i class="ph-fill ph-star text-6xl text-white/80 group-hover:scale-110 transition-transform duration-500"></i>
+                        <div class="absolute top-3 right-3 bg-neonRed text-white text-xs font-bold px-2 py-1 rounded">Artillery</div>
+                        <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1"><i class="ph-fill ph-play-circle"></i> WATCH VIDEO</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display font-bold text-lg mb-1 text-white">Diablo Shells</h3>
+                        <p class="text-gray-400 text-xs mb-4">12-pack of double-break reloadable artillery shells.</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-neonGold font-bold text-xl">$34.99</span>
+                            <span class="text-xs text-gray-500 uppercase">In Stock</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 4: Family -->
+                <div class="product-card group bg-midnight rounded-xl overflow-hidden border border-white/10 relative cursor-pointer" 
+                     onclick="openProduct(this)"
+                     data-category="family"
+                     data-title="Backyard Hero"
+                     data-price="$24.99"
+                     data-tag="Assortment"
+                     data-desc="The ultimate safe-for-kids pack. Includes 2 boxes of sparklers, snaps, party poppers, small tanks, and 4 mini-fountains."
+                     data-video="Q3oItpVa9fs">
+                    <div class="h-48 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-50"></div>
+                        <i class="ph-fill ph-gift text-6xl text-white/80 group-hover:scale-110 transition-transform duration-500"></i>
+                        <div class="absolute top-3 right-3 bg-neonPurple text-white text-xs font-bold px-2 py-1 rounded">Assortment</div>
+                        <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1"><i class="ph-fill ph-play-circle"></i> WATCH VIDEO</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display font-bold text-lg mb-1 text-white">Backyard Hero</h3>
+                        <p class="text-gray-400 text-xs mb-4">Complete box set: Sparklers, snaps, tanks, and small fountains.</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-neonGold font-bold text-xl">$24.99</span>
+                            <span class="text-xs text-gray-500 uppercase">Low Stock</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 5: Ground -->
+                <div class="product-card group bg-midnight rounded-xl overflow-hidden border border-white/10 relative cursor-pointer" 
+                     onclick="openProduct(this)"
+                     data-category="ground"
+                     data-title="Ground Blooms"
+                     data-price="$4.99"
+                     data-tag="Spinner"
+                     data-desc="Classic fun! Light the fuse and watch it spin wildly on the ground, changing from red to green to yellow. Pack of 12."
+                     data-video="t7Zqh2F2m_8">
+                    <div class="h-48 bg-gradient-to-br from-yellow-700 via-orange-800 to-red-900 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-50"></div>
+                        <i class="ph-fill ph-spinner text-6xl text-white/80 group-hover:scale-110 transition-transform duration-500"></i>
+                        <div class="absolute top-3 right-3 bg-orange-500 text-white text-xs font-bold px-2 py-1 rounded">Spinner</div>
+                        <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1"><i class="ph-fill ph-play-circle"></i> WATCH VIDEO</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display font-bold text-lg mb-1 text-white">Ground Blooms</h3>
+                        <p class="text-gray-400 text-xs mb-4">Classic spinning flower with color change. Pack of 12.</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-neonGold font-bold text-xl">$4.99</span>
+                            <span class="text-xs text-gray-500 uppercase">In Stock</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 6: Aerial -->
+                <div class="product-card group bg-midnight rounded-xl overflow-hidden border border-white/10 relative cursor-pointer" 
+                     onclick="openProduct(this)"
+                     data-category="aerial"
+                     data-title="Thunder King"
+                     data-price="$59.99"
+                     data-tag="Finale"
+                     data-desc="Warning: Extremely Loud. This cake is designed for noise. 50 rapid-fire salutes that will shake the ground. Neighborhood favorite (or enemy)."
+                     data-video="Jz-8w2n2J6c">
+                    <div class="h-48 bg-gradient-to-br from-slate-800 via-slate-900 to-black flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-50"></div>
+                        <i class="ph-fill ph-lightning text-6xl text-neonGold group-hover:scale-110 transition-transform duration-500"></i>
+                        <div class="absolute top-3 right-3 bg-neonGold text-black text-xs font-bold px-2 py-1 rounded">Finale</div>
+                        <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1"><i class="ph-fill ph-play-circle"></i> WATCH VIDEO</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display font-bold text-lg mb-1 text-white">Thunder King</h3>
+                        <p class="text-gray-400 text-xs mb-4">Maximum load noise maker. Just loud bangs, no colors.</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-neonGold font-bold text-xl">$59.99</span>
+                            <span class="text-xs text-gray-500 uppercase">In Stock</span>
+                        </div>
+                    </div>
+                </div>
+
+                 <!-- Product 7: Family -->
+                 <div class="product-card group bg-midnight rounded-xl overflow-hidden border border-white/10 relative cursor-pointer" 
+                      onclick="openProduct(this)"
+                      data-category="family"
+                      data-title="Neon Sparklers"
+                      data-price="$8.99"
+                      data-tag="Novelty"
+                      data-desc="High quality bamboo sparklers that burn super bright neon colors for 3 minutes straight. Smoke-free and safe for hand-holding."
+                      data-video="Q3oItpVa9fs">
+                    <div class="h-48 bg-gradient-to-br from-pink-500 via-red-500 to-yellow-500 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-50"></div>
+                        <i class="ph-fill ph-sparkle text-6xl text-white/80 group-hover:scale-110 transition-transform duration-500"></i>
+                        <div class="absolute top-3 right-3 bg-white text-black text-xs font-bold px-2 py-1 rounded">Novelty</div>
+                        <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1"><i class="ph-fill ph-play-circle"></i> WATCH VIDEO</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display font-bold text-lg mb-1 text-white">Neon Sparklers</h3>
+                        <p class="text-gray-400 text-xs mb-4">36-inch wire sparklers. Burns for 3 minutes. Bamboo style.</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-neonGold font-bold text-xl">$8.99</span>
+                            <span class="text-xs text-gray-500 uppercase">In Stock</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product 8: Aerial -->
+                <div class="product-card group bg-midnight rounded-xl overflow-hidden border border-white/10 relative cursor-pointer" 
+                     onclick="openProduct(this)"
+                     data-category="aerial"
+                     data-title="Galactic Storm"
+                     data-price="$64.99"
+                     data-tag="500g Cake"
+                     data-desc="A fan favorite 100-shot zipper cake. Fires left to right in a Z pattern, filling the horizon with blue and purple stars."
+                     data-video="Jz-8w2n2J6c">
+                    <div class="h-48 bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-50"></div>
+                        <i class="ph-fill ph-planet text-6xl text-white/80 group-hover:scale-110 transition-transform duration-500"></i>
+                        <div class="absolute top-3 right-3 bg-neonBlue text-black text-xs font-bold px-2 py-1 rounded">500g Cake</div>
+                        <div class="absolute bottom-3 left-3 bg-black/50 backdrop-blur text-white text-[10px] font-bold px-2 py-1 rounded flex items-center gap-1"><i class="ph-fill ph-play-circle"></i> WATCH VIDEO</div>
+                    </div>
+                    <div class="p-6">
+                        <h3 class="font-display font-bold text-lg mb-1 text-white">Galactic Storm</h3>
+                        <p class="text-gray-400 text-xs mb-4">Rapid fire 100-shot barrage of colors and whistles.</p>
+                        <div class="flex justify-between items-center border-t border-white/10 pt-4">
+                            <span class="text-neonGold font-bold text-xl">$64.99</span>
+                            <span class="text-xs text-gray-500 uppercase">Low Stock</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="mt-12 text-center">
+                 <p class="text-gray-500 text-sm mb-4">Inventory updates daily. Visit store for full selection.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Why Choose Us / Grid -->
+    <section class="py-20 bg-midnight border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-12 text-center">
+            <div>
+                <div class="w-16 h-16 mx-auto bg-gray-800 rounded-full flex items-center justify-center mb-6 text-neonGold text-3xl">
+                    <i class="ph-fill ph-crown"></i>
+                </div>
+                <h4 class="text-xl font-bold mb-2">Premium Brands Only</h4>
+                <p class="text-gray-400 text-sm leading-relaxed">We don't sell duds. We stock only the most reliable brands like Black Cat, Brothers, and Winda.</p>
+            </div>
+            <div>
+                <div class="w-16 h-16 mx-auto bg-gray-800 rounded-full flex items-center justify-center mb-6 text-neonBlue text-3xl">
+                    <i class="ph-fill ph-video-camera"></i>
+                </div>
+                <h4 class="text-xl font-bold mb-2">Watch Before Buying</h4>
+                <p class="text-gray-400 text-sm leading-relaxed">Scan QR codes in-store to watch a video preview of exactly what the firework does.</p>
+            </div>
+            <div>
+                <div class="w-16 h-16 mx-auto bg-gray-800 rounded-full flex items-center justify-center mb-6 text-neonRed text-3xl">
+                    <i class="ph-fill ph-tag"></i>
+                </div>
+                <h4 class="text-xl font-bold mb-2">Lowest Price Guarantee</h4>
+                <p class="text-gray-400 text-sm leading-relaxed">Found a better price locally? Bring in the ad and we'll match it instantly.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Safety Section -->
+    <section id="safety" class="py-24 px-6 max-w-5xl mx-auto">
+        <div class="bg-gradient-to-r from-gray-900 to-black border border-gray-800 rounded-3xl p-8 md:p-12">
+            <div class="flex flex-col md:flex-row items-start gap-10">
+                <div class="md:w-1/3">
+                    <h2 class="font-display font-bold text-3xl mb-4 text-white">PLAY IT SAFE</h2>
+                    <p class="text-gray-400 mb-6">Fireworks are fun, but safety is mandatory. Follow these rules to ensure a great night for everyone.</p>
+                    <a class="text-neonGold font-semibold text-sm hover:underline">Use all devices with caution</a>
+                </div>
+                <div class="md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="flex items-start gap-4">
+                        <i class="ph-fill ph-check-circle text-green-500 text-2xl mt-1"></i>
+                        <div>
+                            <h5 class="font-bold text-white">Water Bucket Ready</h5>
+                            <p class="text-xs text-gray-400 mt-1">Always keep a bucket of water or hose nearby for emergencies and disposal.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i class="ph-fill ph-check-circle text-green-500 text-2xl mt-1"></i>
+                        <div>
+                            <h5 class="font-bold text-white">Hard, Flat Surface</h5>
+                            <p class="text-xs text-gray-400 mt-1">Light fireworks on concrete or pavement. Never on grass or uneven ground.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i class="ph-fill ph-check-circle text-green-500 text-2xl mt-1"></i>
+                        <div>
+                            <h5 class="font-bold text-white">One at a Time</h5>
+                            <p class="text-xs text-gray-400 mt-1">Light one fuse at a time and move away quickly. Never relight a dud.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4">
+                        <i class="ph-fill ph-check-circle text-green-500 text-2xl mt-1"></i>
+                        <div>
+                            <h5 class="font-bold text-white">Sober Shooters</h5>
+                            <p class="text-xs text-gray-400 mt-1">Designate a "Sober Shooter" to be in charge of all lighting.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-16 px-6 bg-night">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="font-display text-center text-3xl font-bold mb-10">FREQUENTLY ASKED</h2>
+            
+            <div class="space-y-4">
+                <!-- FAQ Item 1 -->
+                <details class="group bg-midnight border border-white/5 rounded-lg p-4 cursor-pointer">
+                    <summary class="flex justify-between items-center font-semibold list-none">
+                        <span>Do you ship fireworks?</span>
+                        <span class="transition group-open:rotate-180"><i class="ph-bold ph-caret-down"></i></span>
+                    </summary>
+                    <p class="text-gray-400 text-sm mt-4 leading-relaxed">
+                        No. Due to federal regulations and hazardous material shipping laws, we cannot ship fireworks directly to consumers. All purchases must be made in-store.
+                    </p>
+                </details>
+
+                <!-- FAQ Item 2 -->
+                <details class="group bg-midnight border border-white/5 rounded-lg p-4 cursor-pointer">
+                    <summary class="flex justify-between items-center font-semibold list-none">
+                        <span>What do I need to buy?</span>
+                        <span class="transition group-open:rotate-180"><i class="ph-bold ph-caret-down"></i></span>
+                    </summary>
+                    <p class="text-gray-400 text-sm mt-4 leading-relaxed">
+                        You must be at least 18 years old and possess a valid government-issued ID. Some items may require specific state permits depending on current local laws.
+                    </p>
+                </details>
+
+                <!-- FAQ Item 3 -->
+                <details class="group bg-midnight border border-white/5 rounded-lg p-4 cursor-pointer">
+                    <summary class="flex justify-between items-center font-semibold list-none">
+                        <span>Do you accept returns?</span>
+                        <span class="transition group-open:rotate-180"><i class="ph-bold ph-caret-down"></i></span>
+                    </summary>
+                    <p class="text-gray-400 text-sm mt-4 leading-relaxed">
+                        For safety reasons, all fireworks sales are final. However, if a product fails to ignite (a "dud"), bring it back (after soaking in water) for a store credit replacement.
+                    </p>
+                </details>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visit Us / Location -->
+    <section id="visit" class="relative py-20 bg-gray-900 text-white">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-0 lg:gap-12 rounded-2xl overflow-hidden bg-midnight shadow-2xl border border-white/10">
+            
+            <!-- Info -->
+            <div class="p-10 lg:p-16 flex flex-col justify-center">
+                <h2 class="font-display text-3xl lg:text-4xl font-bold mb-2">VISIT THE WAREHOUSE</h2>
+                <p class="text-neonRed font-bold mb-8 uppercase tracking-widest text-sm">Open Seasonally - Check Dates</p>
+                
+                <div class="space-y-6">
+                    <div class="flex items-start gap-4">
+                        <div class="bg-gray-800 p-3 rounded text-neonGold"><i class="ph-fill ph-map-pin text-xl"></i></div>
+                        <div>
+                            <h5 class="font-bold text-lg">Address</h5>
+                            <p class="text-gray-400">1200 Pyro Lane<br>Boomtown, NV 89000</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="bg-gray-800 p-3 rounded text-neonBlue"><i class="ph-fill ph-clock text-xl"></i></div>
+                        <div>
+                            <h5 class="font-bold text-lg">Hours (July 1 - July 4)</h5>
+                            <p class="text-gray-400">Daily: 8:00 AM - Midnight</p>
+                            <p class="text-gray-500 text-xs mt-1">Off-season: By appointment only</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-start gap-4">
+                        <div class="bg-gray-800 p-3 rounded text-white"><i class="ph-fill ph-phone text-xl"></i></div>
+                        <div>
+                            <h5 class="font-bold text-lg">Contact</h5>
+                            <p class="text-gray-400">(555) 123-BANG</p>
+                            <p class="text-gray-400">info@skyburstpyro.com</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-10">
+                    <a href="https://www.google.com/maps/search/?api=1&query=Las+Vegas+Arts+District" target="_blank" class="block w-full text-center bg-white text-black py-3 font-bold uppercase tracking-wide rounded hover:bg-gray-200 transition">
+                        Open in Google Maps
+                    </a>
+                </div>
+            </div>
+
+            <!-- Map Placeholder -->
+            <div class="bg-gray-800 h-96 lg:h-auto relative group">
+                <!-- Google Maps Embed -->
+                <iframe 
+                    class="w-full h-full grayscale-0 md:grayscale group-hover:grayscale-0 transition-all duration-700"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3221.341673894589!2d-115.15228568466657!3d36.15783398008496!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80c8c39e240164c9%3A0x6753066929e08365!2sArts%20District%2C%20Las%20Vegas%2C%20NV!5e0!3m2!1sen!2sus!4v1625687498751!5m2!1sen!2sus">
+                </iframe>
+                <div class="absolute inset-0 pointer-events-none border-l border-white/10 hidden lg:block"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-12 px-6 border-t border-white/10 text-center">
+        <h2 class="font-display font-black text-2xl tracking-wider mb-6">SKY<span class="text-neonRed">BURST</span></h2>
+        
+        <div class="flex justify-center gap-6 mb-8">
+            <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-neonBlue hover:text-black transition"><i class="ph-fill ph-facebook-logo text-xl"></i></a>
+            <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-neonRed hover:text-white transition"><i class="ph-fill ph-instagram-logo text-xl"></i></a>
+            <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-neonGold hover:text-black transition"><i class="ph-fill ph-tiktok-logo text-xl"></i></a>
+        </div>
+
+        <p class="text-gray-500 text-sm">
+            &copy; 2026 SkyBurst Fireworks. All rights reserved.<br>
+            Use fireworks responsibly. Obey all local ordinances.
+        </p>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- Modal Logic ---
+        const modal = document.getElementById('product-modal');
+        const modalVideo = document.getElementById('modal-video');
+        const modalTitle = document.getElementById('modal-title');
+        const modalPrice = document.getElementById('modal-price');
+        const modalDesc = document.getElementById('modal-desc');
+        const modalTag = document.getElementById('modal-tag');
+
+        function openProduct(element) {
+            const title = element.getAttribute('data-title');
+            const price = element.getAttribute('data-price');
+            const desc = element.getAttribute('data-desc');
+            const tag = element.getAttribute('data-tag');
+            const videoId = element.getAttribute('data-video');
+
+            modalTitle.textContent = title;
+            modalPrice.textContent = price;
+            modalDesc.textContent = desc;
+            modalTag.textContent = tag;
+
+            // Set video src logic
+            if(videoId) {
+                // Using YouTube embed format
+                modalVideo.src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
+            }
+
+            modal.classList.remove('hidden');
+            // Small timeout to allow transition
+            setTimeout(() => {
+                modal.classList.add('open');
+            }, 10);
+            
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modalVideo.src = ''; // Stop video playback
+            }, 300);
+            document.body.style.overflow = 'auto';
+        }
+
+        // Close on outside click
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Close on Esc key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                closeModal();
+            }
+        });
+
+
+        // --- Mobile Menu Toggle ---
+        const btn = document.getElementById('mobile-menu-btn');
+        const menu = document.getElementById('mobile-menu');
+
+        btn.addEventListener('click', () => {
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('flex');
+        });
+
+        // --- Navbar Scroll Effect ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-black/90', 'shadow-lg');
+                navbar.classList.remove('bg-black/30');
+            } else {
+                navbar.classList.remove('bg-black/90', 'shadow-lg');
+                navbar.classList.add('bg-black/30');
+            }
+        });
+
+        // --- Product Filtering ---
+        function filterSelection(c) {
+            var x, i;
+            x = document.getElementsByClassName("product-card");
+            var btns = document.getElementsByClassName("filter-btn");
+
+            // Remove active class from all buttons
+            for (i = 0; i < btns.length; i++) {
+                btns[i].classList.remove("active");
+                // Check if this button was the one clicked (by text content comparison or by checking if current event target matches)
+                // Actually easier to just re-apply based on onclick logic or pass `this`
+            }
+            // Add active class to clicked button (Using event.target)
+            event.target.classList.add("active");
+
+            // Filter logic
+            if (c == "all") c = "";
+            for (i = 0; i < x.length; i++) {
+                // Reset animation
+                x[i].style.animation = 'none';
+                x[i].offsetHeight; /* trigger reflow */
+                
+                if (x[i].getAttribute('data-category').indexOf(c) > -1) {
+                    x[i].classList.remove("hidden-item");
+                    x[i].style.animation = 'fadeIn 0.5s ease-in-out';
+                } else {
+                    x[i].classList.add("hidden-item");
+                }
+            }
+        }
+
+        // --- Fireworks Animation (HTML5 Canvas) ---
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let fireworks = [];
+        let particles = [];
+
+        // Resize canvas
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Helper: Random number
+        function random(min, max) {
+            return Math.random() * (max - min) + min;
+        }
+
+        // Helper: Calculate distance
+        function calculateDistance(p1x, p1y, p2x, p2y) {
+            return Math.sqrt(Math.pow(p2x - p1x, 2) + Math.pow(p2y - p1y, 2));
+        }
+
+        // Firework Class (The rocket going up)
+        class Firework {
+            constructor(sx, sy, tx, ty) {
+                this.x = sx;
+                this.y = sy;
+                this.sx = sx;
+                this.sy = sy;
+                this.tx = tx;
+                this.ty = ty;
+                this.distanceToTarget = calculateDistance(sx, sy, tx, ty);
+                this.distanceTraveled = 0;
+                this.coordinates = [];
+                this.coordinateCount = 3;
+                while(this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = Math.atan2(ty - sy, tx - sx);
+                this.speed = 2;
+                this.acceleration = 1.05;
+                this.brightness = random(50, 70);
+                this.targetRadius = 1;
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.acceleration;
+                const vx = Math.cos(this.angle) * this.speed;
+                const vy = Math.sin(this.angle) * this.speed;
+                this.distanceTraveled = calculateDistance(this.sx, this.sy, this.x + vx, this.y + vy);
+
+                if(this.distanceTraveled >= this.distanceToTarget) {
+                    createParticles(this.tx, this.ty);
+                    fireworks.splice(index, 1);
+                } else {
+                    this.x += vx;
+                    this.y += vy;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = 'hsl(' + random(0, 360) + ', 100%, ' + this.brightness + '%)';
+                ctx.stroke();
+            }
+        }
+
+        // Particle Class (The explosion)
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.coordinates = [];
+                this.coordinateCount = 5;
+                while(this.coordinateCount--) {
+                    this.coordinates.push([this.x, this.y]);
+                }
+                this.angle = random(0, Math.PI * 2);
+                this.speed = random(1, 10);
+                this.friction = 0.95;
+                this.gravity = 1;
+                this.hue = random(0, 360);
+                this.brightness = random(50, 80);
+                this.alpha = 1;
+                this.decay = random(0.015, 0.03);
+            }
+
+            update(index) {
+                this.coordinates.pop();
+                this.coordinates.unshift([this.x, this.y]);
+                this.speed *= this.friction;
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed + this.gravity;
+                this.alpha -= this.decay;
+                if(this.alpha <= this.decay) {
+                    particles.splice(index, 1);
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.coordinates[this.coordinates.length - 1][0], this.coordinates[this.coordinates.length - 1][1]);
+                ctx.lineTo(this.x, this.y);
+                ctx.strokeStyle = 'hsla(' + this.hue + ', 100%, ' + this.brightness + '%, ' + this.alpha + ')';
+                ctx.stroke();
+            }
+        }
+
+        function createParticles(x, y) {
+            let particleCount = 30;
+            while(particleCount--) {
+                particles.push(new Particle(x, y));
+            }
+        }
+
+        function loop() {
+            requestAnimationFrame(loop);
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalCompositeOperation = 'lighter';
+
+            let i = fireworks.length;
+            while(i--) {
+                fireworks[i].draw();
+                fireworks[i].update(i);
+            }
+
+            let j = particles.length;
+            while(j--) {
+                particles[j].draw();
+                particles[j].update(j);
+            }
+
+            if(Math.random() < 0.03) { 
+                fireworks.push(new Firework(canvas.width / 2, canvas.height, random(0, canvas.width), random(0, canvas.height / 2)));
+            }
+        }
+
+        loop();
+        canvas.addEventListener('mousedown', function(e) {});
+
+    </script>
+</body>
+</html>
